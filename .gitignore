@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data — exclude large raw files from version control
+# CMAPSSData/*.txt   ← uncomment if you don't want raw data in git
+data/processed/*.csv
+
+# Models (large binary files)
+models/*.pkl
+models/*.json
+models/*.bin
+
+# Reports / figures (optional — commit if needed)
+# reports/figures/*.png
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Environment files
+*.env
+.env.*
