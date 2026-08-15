@@ -96,16 +96,17 @@ def main():
     all_results["XGBoost"] = {"model": xgb_model, "test": xgb_m,
                               "best_params": "Loaded from previous run"}
 
-    # ── Random Forest — pre-selected params ───────────────
-    print("\n[2/3] Training Random Forest ...")
-    print("  Parameters: n_estimators=200, max_depth=20, "
-          "min_samples_leaf=2, max_features='sqrt'")
+    # ── Random Forest — optimized fast params ──────────────
+    print("\n[2/3] Training Random Forest (Optimized for speed) ...")
+    print("  Parameters: n_estimators=100, max_depth=15, "
+          "min_samples_leaf=4, max_features='sqrt', max_samples=0.8")
     rf = RandomForestRegressor(
-        n_estimators    = 200,
-        max_depth       = 20,
+        n_estimators    = 100,
+        max_depth       = 15,
         min_samples_split = 5,
-        min_samples_leaf  = 2,
+        min_samples_leaf  = 4,
         max_features    = "sqrt",
+        max_samples     = 0.8,
         bootstrap       = True,
         random_state    = RANDOM_SEED,
         n_jobs          = -1,

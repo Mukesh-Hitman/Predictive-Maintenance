@@ -155,7 +155,7 @@ The inference module supports two modes:
   ----------------------------------------------------------
   XGBoost                    N/A      15.3618  10.8680   0.8633
   GradientBoosting         15.5290    15.4878  11.7576   0.8611  <<< BEST
-  RandomForest             15.5337    15.7011  11.2976   0.8572
+  RandomForest             15.6841    15.9133  11.5160   0.8534
 
 ============================================================
 ```
@@ -172,7 +172,7 @@ The inference module supports two modes:
 | Model | RMSE | MAE | R² |
 |-------|------|-----|-----|
 | XGBoost | 15.3618 | 10.8680 | 0.8633 |
-| RandomForest | 15.7011 | 11.2976 | 0.8572 |
+| RandomForest | 15.9060 | 11.6247 | 0.8535 |
 | GradientBoosting | 15.4878 | 11.7576 | 0.8611 |
 
 **Best Model (lowest RMSE): XGBoost**
@@ -190,10 +190,10 @@ The inference module supports two modes:
 ### RandomForest
 | Stage | Count | RMSE | MAE |
 |-------|-------|------|-----|
-| Critical (0-25) | 19 | 6.56 | 4.25 |
-| Degraded (25-50) | 14 | 8.92 | 7.35 |
-| Moderate (50-90) | 21 | 19.08 | 14.50 |
-| Healthy (90+) | 46 | 18.10 | 13.95 |
+| Critical (0-25) | 19 | 7.14 | 4.49 |
+| Degraded (25-50) | 14 | 9.40 | 7.85 |
+| Moderate (50-90) | 21 | 20.89 | 16.46 |
+| Healthy (90+) | 46 | 17.40 | 13.51 |
 
 ### GradientBoosting
 | Stage | Count | RMSE | MAE |

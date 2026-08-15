@@ -102,12 +102,13 @@ XGB_PARAM_DIST = {
 }
 
 RF_PARAM_DIST = {
-    "n_estimators"      : [100, 200, 300, 400],
-    "max_depth"         : [None, 10, 20, 30, 40],
-    "min_samples_split" : [2, 5, 10, 15],
-    "min_samples_leaf"  : [1, 2, 4, 6],
-    "max_features"      : ["sqrt", "log2", 0.3, 0.5],
-    "bootstrap"         : [True, False],
+    "n_estimators"      : [60, 100, 120],
+    "max_depth"         : [10, 15, 20],
+    "min_samples_split" : [5, 10],
+    "min_samples_leaf"  : [2, 4, 6],
+    "max_features"      : ["sqrt", "log2"],
+    "max_samples"       : [0.7, 0.8],
+    "bootstrap"         : [True],
 }
 
 GB_PARAM_DIST = {
@@ -313,6 +314,7 @@ def tune_model(
     train_df: pd.DataFrame,
     model_name: str = "",
     n_iter: int = N_ITER_SEARCH,
+    search_n_jobs: int = -1,
 ) -> tuple:
     """
     RandomizedSearchCV hyperparameter tuning with engine-aware CV splits.
@@ -327,6 +329,7 @@ def tune_model(
     train_df   : pd.DataFrame
     model_name : str
     n_iter     : int  Number of random parameter combinations to try
+    search_n_jobs : int  Parallelism for search cross-validation
 
     Returns
     -------
@@ -348,7 +351,7 @@ def tune_model(
         n_iter     = n_iter,
         cv         = cv_splits,
         scoring    = "neg_root_mean_squared_error",
-        n_jobs     = -1,
+        n_jobs     = search_n_jobs,
         random_state = RANDOM_SEED,
         verbose    = 1,
         refit      = True,
@@ -526,13 +529,11 @@ def train_all_models(subset: str = PRIMARY_SUBSET) -> dict:
             "short"      : "rf",
             "model"      : RandomForestRegressor(
                                random_state = RANDOM_SEED,
-                               # RandomizedSearchCV already parallelizes the
-                               # 150 CV fits.  Keeping each forest single-
-                               # threaded prevents nested parallelism and CPU
-                               # oversubscription.
-                               n_jobs       = 1,
+                               n_jobs       = -1,
                            ),
             "param_dist" : RF_PARAM_DIST,
+            "n_iter"     : 10,
+            "search_n_jobs": 1,
         },
         {
             "name"       : "GradientBoosting",
@@ -541,6 +542,8 @@ def train_all_models(subset: str = PRIMARY_SUBSET) -> dict:
                                random_state = RANDOM_SEED,
                            ),
             "param_dist" : GB_PARAM_DIST,
+            "n_iter"     : 15,
+            "search_n_jobs": -1,
         },
     ]
 
@@ -558,11 +561,12 @@ def train_all_models(subset: str = PRIMARY_SUBSET) -> dict:
 
         # ── Step 1: Hyperparameter Tuning ──────────────
         best_model, best_params, best_cv_rmse = tune_model(
-            model      = cfg["model"],
-            param_dist = cfg["param_dist"],
-            train_df   = train_df,
-            model_name = name,
-            n_iter     = N_ITER_SEARCH,
+            model         = cfg["model"],
+            param_dist    = cfg["param_dist"],
+            train_df      = train_df,
+            model_name    = name,
+            n_iter        = cfg.get("n_iter", N_ITER_SEARCH),
+            search_n_jobs = cfg.get("search_n_jobs", -1),
         )
 
         # ── Step 2: Cross-Validation with Best Model ───
