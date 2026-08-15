@@ -72,8 +72,8 @@ NON_FEATURE_COLS = ["engine_id", "cycle", "RUL"]
 # Primary training subset (simplest — 1 condition, 1 fault mode)
 PRIMARY_SUBSET = "FD001"
 
-# Number of RandomizedSearchCV iterations (increase for thorough tuning)
-N_ITER_SEARCH = 30
+# Number of RandomizedSearchCV iterations per model (can be overridden per model)
+N_ITER_SEARCH = 10
 
 # Optional comma-separated model names to run, e.g. ``TRAIN_MODELS=rf,gb``.
 # This lets an interrupted long-running experiment resume without retraining
@@ -90,15 +90,14 @@ REQUESTED_MODELS = {
 # ─────────────────────────────────────────────
 
 XGB_PARAM_DIST = {
-    "n_estimators"      : [100, 200, 300, 500],
-    "max_depth"         : [3, 4, 5, 6, 7],
-    "learning_rate"     : [0.01, 0.03, 0.05, 0.1, 0.15, 0.2],
-    "subsample"         : [0.6, 0.7, 0.8, 0.9, 1.0],
-    "colsample_bytree"  : [0.5, 0.6, 0.7, 0.8, 1.0],
-    "min_child_weight"  : [1, 3, 5, 7],
-    "gamma"             : [0, 0.1, 0.2, 0.3, 0.5],
-    "reg_alpha"         : [0, 0.01, 0.1, 0.5],
-    "reg_lambda"        : [0.5, 1.0, 1.5, 2.0],
+    "n_estimators"      : [100, 200, 300],
+    "max_depth"         : [3, 4, 5, 6],
+    "learning_rate"     : [0.05, 0.1, 0.15, 0.2],
+    "subsample"         : [0.7, 0.8, 0.9],
+    "colsample_bytree"  : [0.6, 0.7, 0.8],
+    "min_child_weight"  : [1, 3, 5],
+    "reg_alpha"         : [0, 0.1],
+    "reg_lambda"        : [1.0, 1.5],
 }
 
 RF_PARAM_DIST = {
@@ -514,15 +513,17 @@ def train_all_models(subset: str = PRIMARY_SUBSET) -> dict:
     # ── Model Definitions ────────────────────────────────
     models_config = [
         {
-            "name"       : "XGBoost",
-            "short"      : "xgb",
-            "model"      : XGBRegressor(
-                               random_state = RANDOM_SEED,
-                               n_jobs       = -1,
-                               verbosity    = 0,
-                               tree_method  = "hist",
-                           ),
-            "param_dist" : XGB_PARAM_DIST,
+            "name"        : "XGBoost",
+            "short"       : "xgb",
+            "model"       : XGBRegressor(
+                                random_state = RANDOM_SEED,
+                                n_jobs       = -1,
+                                verbosity    = 0,
+                                tree_method  = "hist",
+                            ),
+            "param_dist"  : XGB_PARAM_DIST,
+            "n_iter"      : 10,
+            "search_n_jobs": -1,
         },
         {
             "name"       : "RandomForest",
