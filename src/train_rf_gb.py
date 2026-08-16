@@ -13,10 +13,14 @@ import time
 import warnings
 warnings.filterwarnings("ignore")
 
+# Force unbuffered output (visible in background task logs on Windows)
+sys.stdout.reconfigure(line_buffering=True)
+
 import numpy as np
 import pandas as pd
 import joblib
-from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.model_selection import TimeSeriesSplit, cross_val_score
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from xgboost import XGBRegressor
@@ -130,23 +134,26 @@ def main():
         "best_params": rf.get_params(),
     }
 
-    # ── Gradient Boosting — pre-selected params ───────────
-    print("\n[3/3] Training Gradient Boosting ...")
-    print("  Parameters: n_estimators=300, max_depth=4, "
-          "learning_rate=0.1, subsample=0.8")
-    gb = GradientBoostingRegressor(
-        n_estimators    = 300,
-        max_depth       = 4,
-        learning_rate   = 0.1,
-        subsample       = 0.8,
-        min_samples_split = 5,
-        min_samples_leaf  = 2,
-        max_features    = "sqrt",
-        random_state    = RANDOM_SEED,
+    # ── Gradient Boosting — HistGradientBoostingRegressor (Fast) ──
+    # HistGradientBoostingRegressor uses histogram-based splits like
+    # LightGBM/XGBoost hist — 10-50x faster than classic GB.
+    # Note: early_stopping disabled to avoid conflicts in manual CV loop.
+    print("\n[3/3] Training Gradient Boosting (HistGradientBoosting — Fast) ...")
+    print("  Parameters: max_iter=150, max_depth=4, learning_rate=0.1, max_bins=64")
+    gb = HistGradientBoostingRegressor(
+        max_iter          = 150,
+        max_depth         = 4,
+        learning_rate     = 0.1,
+        min_samples_leaf  = 20,
+        l2_regularization = 0.1,
+        max_bins          = 64,
+        early_stopping    = False,   # disabled — avoids conflict in manual CV
+        random_state      = RANDOM_SEED,
     )
     t0 = time.time()
-    print("  Running 5-fold engine-aware CV ...")
-    gb_cv_rmse = cv_rmse(gb, X_train, y_train, splits)
+    print("  Running 3-fold engine-aware CV (fast mode) ...")
+    fast_splits = engine_cv_splits(train_df, n_splits=3)
+    gb_cv_rmse = cv_rmse(gb, X_train, y_train, fast_splits)
 
     print("  Final refit on full training set ...")
     gb.fit(X_train, y_train)
@@ -162,6 +169,7 @@ def main():
         "model": gb, "test": gb_m, "cv_rmse": gb_cv_rmse,
         "best_params": gb.get_params(),
     }
+
 
     # ── Write Training Report ──────────────────────────────
     print("\n" + "=" * 60)
