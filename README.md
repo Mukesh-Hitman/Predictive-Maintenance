@@ -1,6 +1,7 @@
-# Predictive Maintenance for Industrial Equipment
-### Using Time Series Sensor Data — NASA CMAPSS Turbofan Engine Dataset
+# 🛠️ Predictive Maintenance for Industrial Equipment
+### NASA C-MAPSS Turbofan Engine Dataset — End-to-End ML Pipeline
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Mukesh-Hitman/Predictive-Maintenance/blob/main/Predictive_Maintenance_Pipeline.ipynb)
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
 ![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.3%2B-orange)
 ![XGBoost](https://img.shields.io/badge/XGBoost-2.0%2B-green)
@@ -8,77 +9,105 @@
 
 ---
 
-## Project Overview
+## 📌 Project Overview
 
-This project develops a machine learning pipeline to predict **Remaining Useful Life (RUL)**
-of jet engines using multivariate time-series sensor data from the
-[NASA CMAPSS Turbofan Engine Dataset](https://www.nasa.gov/content/prognostics-center-of-excellence-data-set-repository).
+This project develops a complete machine learning pipeline to predict the **Remaining Useful Life (RUL)** of jet engines using multivariate time-series sensor data from the [NASA C-MAPSS Turbofan Engine Dataset](https://www.nasa.gov/content/prognostics-center-of-excellence-data-set-repository).
 
-Unplanned equipment failures in industrial settings lead to costly downtime and safety risks.
-Predictive maintenance anticipates failures before they occur, enabling proactive scheduling
-that reduces maintenance costs and extends equipment lifespan.
+Unplanned equipment failures in industrial settings lead to costly downtime and safety risks. This pipeline anticipates failures **before they occur**, enabling proactive maintenance scheduling that reduces costs and extends equipment lifespan.
 
 ---
 
-## Solution Approach
+## 🏆 Model Results (FD001 Test Set)
 
-The pipeline follows a modular architecture:
+| Model | Test RMSE | Test MAE | R² | Training Time |
+|---|---|---|---|---|
+| 🥇 **Gradient Boosting (Hist)** | **15.30** | **11.34** | **0.864** | ~2.5 min |
+| 🥈 XGBoost (hist) | 15.56 | 11.21 | 0.860 | ~4 min |
+| 🥉 Random Forest | 15.91 | 11.52 | 0.853 | ~10 sec |
+
+> All models trained on FD001 (100 engines, 20,631 rows, 325 engineered features).  
+> Evaluated with engine-aware 5-fold TimeSeriesSplit cross-validation (no data leakage).
+
+---
+
+## 🔁 Pipeline Architecture
 
 ```
-Data Ingestion → Preprocessing → Feature Engineering → Model Training → Evaluation → Inference
+Raw Sensor Data (NASA C-MAPSS)
+        │
+        ▼
+┌─────────────────────┐
+│  Phase 1: Ingestion │  → Compute RUL labels, validate, save processed CSVs
+└─────────────────────┘
+        │
+        ▼
+┌──────────────────────────┐
+│  Phase 2: Preprocessing  │  → Drop constant sensors, MinMaxScale per subset
+└──────────────────────────┘
+        │
+        ▼
+┌──────────────────────────────┐
+│  Phase 3: Feature Engineering│  → 325 temporal features (rolling, lag, EMA)
+└──────────────────────────────┘
+        │
+        ▼
+┌──────────────────────────┐
+│  Phase 4: Model Training │  → XGBoost · Random Forest · HistGradientBoosting
+└──────────────────────────┘
+        │
+        ▼
+┌──────────────────────┐
+│  Phase 5: Evaluation │  → RMSE, MAE, R², 5 publication-quality plots
+└──────────────────────┘
+        │
+        ▼
+┌────────────────────────────────────────┐
+│  Phase 6: Inference                    │
+│  ├── Batch: rank all engines by urgency│
+│  └── Streaming: live per-cycle RUL     │
+└────────────────────────────────────────┘
 ```
 
-1. **Data Ingestion** — Load and parse all 4 CMAPSS subsets; compute RUL labels
-2. **Preprocessing** — Drop constant sensors, normalize features, handle noise
-3. **Feature Engineering** — Rolling statistics, lag features, rate of change per sensor
-4. **Model Training** — XGBoost, Random Forest, Gradient Boosting with hyperparameter tuning
-5. **Evaluation** — RMSE, MAE, R² using time-series-aware cross-validation
-6. **Inference** — Predict RUL on new/unseen sensor sequences
-
 ---
 
-## Dataset
-
-**NASA C-MAPSS (Commercial Modular Aero-Propulsion System Simulation)**
-
-| Subset | Train Engines | Test Engines | Conditions | Fault Modes |
-|--------|--------------|-------------|-----------|-------------|
-| FD001  | 100          | 100         | 1         | 1           |
-| FD002  | 260          | 259         | 6         | 1           |
-| FD003  | 100          | 100         | 1         | 2           |
-| FD004  | 248          | 249         | 6         | 2           |
-
-Place all dataset files in the `CMAPSSData/` directory.
-
----
-
-## Project Structure
+## 📂 Project Structure
 
 ```
 Predictive-Maintenance/
-├── CMAPSSData/               # Raw NASA CMAPSS dataset files
+├── CMAPSSData/                        # Raw NASA C-MAPSS dataset files
 │   ├── train_FD001.txt ... train_FD004.txt
 │   ├── test_FD001.txt  ... test_FD004.txt
 │   └── RUL_FD001.txt   ... RUL_FD004.txt
+│
 ├── data/
-│   └── processed/            # Ingested & feature-engineered CSV files
-├── notebooks/
-│   ├── 01_EDA.ipynb          # Exploratory Data Analysis
-│   └── 02_Model_Evaluation.ipynb
+│   └── processed/                     # Ingested & feature-engineered CSVs
+│
 ├── src/
-│   ├── data_ingestion.py     # Load & parse raw dataset
-│   ├── preprocessing.py      # Normalization, sensor selection
-│   ├── feature_engineering.py# Rolling stats, lag features
-│   ├── train.py              # Model training & hyperparameter tuning
-│   ├── evaluate.py           # Metrics & evaluation
-│   └── inference.py          # RUL prediction on new data
-├── models/                   # Saved trained model files
-├── reports/
-│   ├── figures/              # Plots and visualizations
-│   ├── eda_report.md
-│   └── technical_report.md
+│   ├── data_ingestion.py              # Phase 1 — Parse raw files, compute RUL
+│   ├── preprocessing.py               # Phase 2 — Sensor selection, MinMaxScale
+│   ├── feature_engineering.py         # Phase 3 — 325 temporal features
+│   ├── train.py                       # Phase 4 — Train all 3 models (single file)
+│   ├── evaluate.py                    # Phase 5 — Metrics, plots, reports
+│   ├── inference.py                   # Phase 6 — Batch & streaming inference
+│   └── generate_technical_report.py   # Optional — Markdown technical report
+│
 ├── config/
-│   └── config.py             # Centralized configuration
+│   └── config.py                      # Centralized project configuration
+│
+├── models/                            # Saved .pkl model files
+│   ├── xgb_FD001.pkl
+│   ├── rf_FD001.pkl
+│   ├── gb_FD001.pkl
+│   └── scaler_FD001.pkl
+│
+├── reports/
+│   ├── figures/                       # 16 evaluation & EDA plots
+│   ├── evaluation_report.md
+│   ├── training_results.txt
+│   └── technical_report.md
+│
+├── Predictive_Maintenance_Pipeline.ipynb  # Google Colab-ready notebook
+├── run_pipeline.py                        # One-command full pipeline runner
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -86,24 +115,42 @@ Predictive-Maintenance/
 
 ---
 
-## Setup & Installation
+## ⚙️ Feature Engineering
+
+325 temporal features are computed per sensor reading:
+
+| Feature Family | Windows / Spans | Count |
+|---|---|---|
+| Rolling Mean | 5, 10, 20, 30 cycles | 56 |
+| Rolling Std | 5, 10, 20, 30 cycles | 56 |
+| Rolling Min / Max | 5, 10, 20, 30 cycles | 112 |
+| Exponential Moving Average | 10, 20 spans | 28 |
+| Lag Features | 1, 2 cycles | 28 |
+| Rate of Change (diff) | 1 cycle | 14 |
+| Cumulative Mean | — | 14 |
+| **Total** | | **325** |
+
+---
+
+## 🚀 Setup & Installation
 
 ### Prerequisites
 - Python 3.9 or higher
-- pip
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/<your-username>/Predictive-Maintenance.git
+git clone https://github.com/Mukesh-Hitman/Predictive-Maintenance.git
 cd Predictive-Maintenance
 ```
 
 ### 2. Create a Virtual Environment (Recommended)
 ```bash
 python -m venv venv
+
 # Windows
 venv\Scripts\activate
-# macOS/Linux
+
+# macOS / Linux
 source venv/bin/activate
 ```
 
@@ -113,7 +160,7 @@ pip install -r requirements.txt
 ```
 
 ### 4. Download Dataset
-Place the NASA CMAPSS dataset files in the `CMAPSSData/` folder:
+Place the NASA C-MAPSS dataset files in the `CMAPSSData/` folder:
 - `train_FD001.txt` through `train_FD004.txt`
 - `test_FD001.txt` through `test_FD004.txt`
 - `RUL_FD001.txt` through `RUL_FD004.txt`
@@ -122,71 +169,120 @@ Download from: [Kaggle — NASA CMAPS](https://www.kaggle.com/datasets/behrad3d/
 
 ---
 
-## Usage
+## ▶️ Usage
 
-### Step 1 — Data Ingestion
+### Option A — Run Full Pipeline (Recommended)
+```bash
+python run_pipeline.py
+```
+Runs all 6 phases in sequence automatically.
+
+```bash
+# Resume from a specific phase
+python run_pipeline.py --from 4
+
+# Run only one specific phase
+python run_pipeline.py --phase 5
+```
+
+### Option B — Run Each Phase Individually
+
+**Phase 1 — Data Ingestion**
 ```bash
 python src/data_ingestion.py
 ```
-Loads all subsets, computes RUL labels, and saves processed files to `data/processed/`.
 
-### Step 2 — Preprocessing
+**Phase 2 — Preprocessing**
 ```bash
 python src/preprocessing.py
 ```
 
-### Step 3 — Feature Engineering
+**Phase 3 — Feature Engineering**
 ```bash
 python src/feature_engineering.py
 ```
 
-### Step 4 — Model Training
+**Phase 4 — Model Training**
 ```bash
+# Train all 3 models
 python src/train.py
+
+# Train a specific model only
+TRAIN_MODELS=xgb python src/train.py    # XGBoost only
+TRAIN_MODELS=rf  python src/train.py    # Random Forest only
+TRAIN_MODELS=gb  python src/train.py    # Gradient Boosting only
 ```
 
-### Step 5 — Evaluation
+**Phase 5 — Evaluation**
 ```bash
 python src/evaluate.py
 ```
 
-### Step 6 — Inference
+**Phase 6 — Inference**
 ```bash
-python src/inference.py
-```
+# Batch: rank all test engines by maintenance urgency
+python src/inference.py --subset FD001 --model xgb
 
-### Run Jupyter Notebooks
-```bash
-jupyter notebook notebooks/
+# Streaming: simulate live cycle-by-cycle RUL for one engine
+python src/inference.py --stream --engine_id 34 --delay 0
 ```
 
 ---
 
-## Evaluation Metrics
+## 🔴 Health Stage Classification
+
+Predicted RUL values are mapped to actionable maintenance decisions:
+
+| Predicted RUL | Stage | Action |
+|---|---|---|
+| 0 – 25 cycles | 🔴 **CRITICAL** | Inspect immediately — failure imminent |
+| 26 – 50 cycles | 🟠 **DEGRADED** | Schedule maintenance within 1 week |
+| 51 – 90 cycles | 🟡 **MODERATE** | Monitor closely — plan maintenance |
+| 91+ cycles | 🟢 **HEALTHY** | Continue normal monitoring |
+
+---
+
+## 📓 Google Colab Notebook
+
+Run the entire pipeline in your browser without any local setup:
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Mukesh-Hitman/Predictive-Maintenance/blob/main/Predictive_Maintenance_Pipeline.ipynb)
+
+The notebook covers all 6 phases with:
+- Inline data previews and DataFrames
+- Live matplotlib plots
+- Real-time metrics tables
+- Streaming inference demo
+
+---
+
+## 📊 Evaluation Metrics
 
 | Metric | Description |
-|--------|-------------|
-| **RMSE** | Root Mean Squared Error — primary metric |
+|---|---|
+| **RMSE** | Root Mean Squared Error — primary metric (cycles) |
 | **MAE** | Mean Absolute Error — robust to outliers |
-| **R²** | Coefficient of Determination |
+| **R²** | Coefficient of Determination (1.0 = perfect) |
+
+Cross-validation uses **engine-aware TimeSeriesSplit** — engines are never split mid-sequence, preventing any data leakage between training and validation folds.
 
 ---
 
-## Dependencies
+## 📦 Dependencies
 
-| Library | Version | Purpose |
-|---------|---------|---------|
-| pandas | ≥2.0 | Data manipulation |
-| numpy | ≥1.24 | Numerical operations |
-| scikit-learn | ≥1.3 | ML models & preprocessing |
-| xgboost | ≥2.0 | Gradient boosting |
-| matplotlib / seaborn | ≥3.7 / ≥0.12 | Visualization |
-| shap | ≥0.42 | Model interpretability |
-| joblib | ≥1.3 | Model persistence |
+| Library | Purpose |
+|---|---|
+| `pandas` | Data manipulation |
+| `numpy` | Numerical operations |
+| `scikit-learn` | ML models (RF, HistGradientBoosting), preprocessing, CV |
+| `xgboost` | XGBoost regressor (`tree_method=hist`) |
+| `matplotlib` / `seaborn` | Visualization |
+| `joblib` | Model persistence |
+| `reportlab` / `Pillow` | PDF report generation |
 
 ---
 
-## Reference
+## 📖 Reference
 
 A. Saxena, K. Goebel, D. Simon, and N. Eklund,
 *"Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation"*,
@@ -195,5 +291,5 @@ Denver CO, Oct 2008.
 
 ---
 
-## License
+## 📄 License
 MIT License — see [LICENSE](LICENSE) for details.
