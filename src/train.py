@@ -4,9 +4,9 @@ src/train.py
 Phase 4 - Model Training Module
 
 Trains three regression models to predict Remaining Useful Life (RUL):
-  1. XGBoost Regressor      — gradient-boosted trees (primary model)
-  2. Random Forest           — ensemble of decision trees
-  3. Gradient Boosting       — scikit-learn gradient boosting
+  1. XGBoost Regressor               — gradient-boosted trees (hist method, primary model)
+  2. Random Forest                   — parallel ensemble of decision trees
+  3. HistGradientBoostingRegressor   — histogram-based GB, 10-50x faster than classic GB
 
 Pipeline:
   - Engine-aware TimeSeriesSplit cross-validation (no data leakage)
@@ -40,7 +40,7 @@ warnings.filterwarnings("ignore")
 import numpy as np
 import pandas as pd
 import joblib
-from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
+from sklearn.ensemble import RandomForestRegressor, HistGradientBoostingRegressor
 from sklearn.model_selection import TimeSeriesSplit, RandomizedSearchCV
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from xgboost import XGBRegressor
@@ -111,13 +111,12 @@ RF_PARAM_DIST = {
 }
 
 GB_PARAM_DIST = {
-    "n_estimators"      : [100, 200, 300],
-    "max_depth"         : [3, 4, 5, 6],
-    "learning_rate"     : [0.01, 0.05, 0.1, 0.15, 0.2],
-    "subsample"         : [0.6, 0.7, 0.8, 0.9, 1.0],
-    "min_samples_split" : [2, 5, 10],
-    "min_samples_leaf"  : [1, 2, 4],
-    "max_features"      : ["sqrt", "log2", 0.5],
+    "max_iter"          : [100, 150, 200],
+    "max_depth"         : [3, 4, 5],
+    "learning_rate"     : [0.05, 0.1, 0.15, 0.2],
+    "min_samples_leaf"  : [10, 20, 30],
+    "l2_regularization" : [0.0, 0.1, 0.5],
+    "max_bins"          : [64, 128],
 }
 
 
@@ -537,13 +536,14 @@ def train_all_models(subset: str = PRIMARY_SUBSET) -> dict:
             "search_n_jobs": 1,
         },
         {
-            "name"       : "GradientBoosting",
-            "short"      : "gb",
-            "model"      : GradientBoostingRegressor(
-                               random_state = RANDOM_SEED,
-                           ),
-            "param_dist" : GB_PARAM_DIST,
-            "n_iter"     : 15,
+            "name"        : "GradientBoosting",
+            "short"       : "gb",
+            "model"       : HistGradientBoostingRegressor(
+                                random_state  = RANDOM_SEED,
+                                early_stopping = False,
+                            ),
+            "param_dist"  : GB_PARAM_DIST,
+            "n_iter"      : 10,
             "search_n_jobs": -1,
         },
     ]

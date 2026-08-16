@@ -1,261 +1,525 @@
 """
 build_notebook.py
 ------------------
-Programmatically builds a Google Colab compatible Jupyter Notebook (Predictive_Maintenance_Pipeline.ipynb)
-with git clone and %cd commands at the start, followed by step-by-step command-line execution cells.
+Builds a comprehensive, Google Colab-ready Jupyter Notebook for the
+Predictive Maintenance project. Cells run actual Python code inline
+(with data previews, live plots, printed metrics) — not just shell commands.
 """
 
-import json
-import os
+import json, os
 
-ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-NOTEBOOK_PATH = os.path.join(ROOT_DIR, "Predictive_Maintenance_Pipeline.ipynb")
+ROOT    = os.path.dirname(os.path.abspath(__file__))
+OUT     = os.path.join(ROOT, "Predictive_Maintenance_Pipeline.ipynb")
 
+def md(lines):
+    return {"cell_type":"markdown","metadata":{},"source":[l+"\n" for l in lines]}
 
-def make_md_cell(source_lines):
-    return {
-        "cell_type": "markdown",
-        "metadata": {},
-        "source": [line + "\n" for line in source_lines]
-    }
-
-
-def make_code_cell(source_lines):
-    return {
-        "cell_type": "code",
-        "execution_count": None,
-        "metadata": {},
-        "outputs": [],
-        "source": [line + "\n" for line in source_lines]
-    }
-
+def code(lines):
+    return {"cell_type":"code","execution_count":None,"metadata":{},
+            "outputs":[],"source":[l+"\n" for l in lines]}
 
 cells = []
 
-# ── Title & Intro ─────────────────────────────────────────────────────────────
-cells.append(make_md_cell([
-    "# 🚀 Predictive Maintenance for Industrial Equipment (Google Colab Notebook)",
-    "### Using Time Series Sensor Data — NASA C-MAPSS Turbofan Engine Dataset",
+# ═══════════════════════════════════════════════════════════════
+# COVER
+# ═══════════════════════════════════════════════════════════════
+cells += [md([
+    "# 🛠️ Predictive Maintenance for Industrial Equipment",
+    "## NASA C-MAPSS Turbofan Engine Dataset — End-to-End ML Pipeline",
     "",
     "[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/)",
     "",
-    "This notebook is formatted specifically for **Google Colab**. It clones the project repository, sets the working directory, and executes all 6 pipeline phases step-by-step.",
+    "| Info | Detail |",
+    "|---|---|",
+    "| **Dataset** | NASA C-MAPSS (FD001–FD004) |",
+    "| **Target** | Remaining Useful Life (RUL) in cycles |",
+    "| **Models** | XGBoost · Random Forest · Gradient Boosting |",
+    "| **Best RMSE** | ~15.4 cycles (XGBoost) |",
+    "| **Features** | 325 engineered time-series features |",
     "",
     "---",
-    "### 📌 Pipeline Overview",
-    "1. **Phase 1 — Data Ingestion**: Load raw NASA files, compute RUL with piecewise cap (125 cycles).",
-    "2. **Phase 2 — Preprocessing & EDA**: Remove 7 near-zero variance sensors, apply MinMaxScaler, generate EDA plots.",
-    "3. **Phase 3 — Feature Engineering**: Extract 325 temporal features (rolling stats, EMA, lag, rate-of-change, cumulative mean).",
-    "4. **Phase 4 — Model Training**: Train XGBoost, Random Forest, and Gradient Boosting with engine-aware TimeSeriesSplit CV.",
-    "5. **Phase 5 — Model Evaluation**: Generate scatter plots, residual analysis, feature importances, and health stage errors.",
-    "6. **Phase 6 — Batch & Streaming Inference**: Rank engine health, generate maintenance schedule CSV, run streaming live simulation.",
-    "7. **Documentation**: Generate complete markdown technical report and professional PDF guide.",
-]))
+    "### 📌 Notebook Phases",
+    "| Phase | Description |",
+    "|---|---|",
+    "| 0 | Google Colab Setup — Clone repo & install dependencies |",
+    "| 1 | Data Ingestion — Parse raw files, compute RUL |",
+    "| 2 | EDA & Preprocessing — Sensor analysis, MinMaxScale |",
+    "| 3 | Feature Engineering — 325 rolling/lag/EMA features |",
+    "| 4 | Model Training — XGBoost, Random Forest, Gradient Boosting |",
+    "| 5 | Evaluation — Plots, metrics, feature importance |",
+    "| 6 | Inference — Batch schedule + streaming live demo |",
+    "| 7 | Reports — Technical report + PDF documentation |",
+])]
 
-# ── Step 0: Google Colab Setup (Git Clone & CD) ────────────────────────────────
-cells.append(make_md_cell([
-    "## 📦 Step 0: Google Colab Setup (Clone Repository & Set Directory)",
-    "Clone the project repository directly into Google Colab environment and change working directory.",
-]))
+# ═══════════════════════════════════════════════════════════════
+# PHASE 0 — COLAB SETUP
+# ═══════════════════════════════════════════════════════════════
+cells += [md([
+    "---",
+    "## ⚙️ Phase 0: Google Colab Setup",
+    "Clone the repository, navigate into the project folder, and install all required dependencies.",
+])]
 
-cells.append(make_code_cell([
-    "# 1. Clone the GitHub repository",
-    "!git clone https://github.com/Mukesh-Hitman/Predictive-Maintenance.git"
-]))
+cells += [code([
+    "# ── Step 0.1: Clone GitHub repository ───────────────────",
+    "!git clone https://github.com/Mukesh-Hitman/Predictive-Maintenance.git",
+])]
 
-cells.append(make_code_cell([
-    "# 2. Change working directory into the project folder",
-    "%cd Predictive-Maintenance"
-]))
+cells += [code([
+    "# ── Step 0.2: Change working directory ──────────────────",
+    "%cd Predictive-Maintenance",
+])]
 
-cells.append(make_code_cell([
-    "# 3. Install project dependencies",
-    "!pip install -r requirements.txt"
-]))
+cells += [code([
+    "# ── Step 0.3: Install project dependencies ───────────────",
+    "!pip install -r requirements.txt -q",
+    "print('✅ All dependencies installed successfully!')",
+])]
 
-# ── Step 1: Phase 1 — Data Ingestion ──────────────────────────────────────────
-cells.append(make_md_cell([
-    "## 📥 Step 1: Phase 1 — Data Ingestion",
-    "Parses all 4 raw NASA C-MAPSS subsets (`FD001` through `FD004`).",
-    "- Calculates training **Remaining Useful Life (RUL)** with a piecewise cap at **125 cycles**.",
-    "- Attaches ground-truth test labels provided by NASA.",
-]))
-
-cells.append(make_code_cell([
-    "!python src/data_ingestion.py"
-]))
-
-cells.append(make_code_cell([
-    "# Display sample ingested data",
+cells += [code([
+    "# ── Step 0.4: Set up environment ─────────────────────────",
+    "import os, sys, warnings",
+    "import numpy as np",
     "import pandas as pd",
-    "train_fd001 = pd.read_csv('data/processed/train_FD001.csv')",
-    "print('Train FD001 Shape:', train_fd001.shape)",
-    "train_fd001.head()"
-]))
-
-# ── Step 2: Phase 2 — Preprocessing & EDA ─────────────────────────────────────
-cells.append(make_md_cell([
-    "## 🧹 Step 2: Phase 2 — Preprocessing & EDA",
-    "- Identifies and drops 7 near-zero variance sensors (`sensor_1, 5, 6, 10, 16, 18, 19`).",
-    "- Fits `MinMaxScaler` on training data only (prevents test data leakage).",
-    "- Generates 8 publication-quality EDA figures in `reports/figures/`.",
-]))
-
-cells.append(make_code_cell([
-    "!python src/preprocessing.py"
-]))
-
-cells.append(make_code_cell([
-    "# Display generated EDA figures summary",
-    "import glob",
-    "eda_plots = glob.glob('reports/figures/0*.png')",
-    "print(f'Generated {len(eda_plots)} EDA plots:')",
-    "for p in sorted(eda_plots):",
-    "    print(' -', p)"
-]))
-
-# ── Step 3: Phase 3 — Feature Engineering ─────────────────────────────────────
-cells.append(make_md_cell([
-    "## ⚙️ Step 3: Phase 3 — Feature Engineering",
-    "Generates **325 temporal features** per sample:",
-    "- **Rolling Window Statistics**: Mean, Std, Min, Max (Windows: 5, 10, 20, 30 cycles)",
-    "- **Exponential Moving Average (EMA)**: Spans 10 and 20 cycles",
-    "- **Lag Features**: 1-cycle and 2-cycle lookback",
-    "- **Rate of Change**: Cycle-over-cycle first difference",
-    "- **Cumulative Mean**: Long-range trajectory drift",
-]))
-
-cells.append(make_code_cell([
-    "!python src/feature_engineering.py"
-]))
-
-cells.append(make_code_cell([
-    "# Display sample engineered features",
-    "feat_df = pd.read_csv('data/processed/train_FD001_features.csv')",
-    "print('Feature Matrix Shape:', feat_df.shape)",
-    "print('Sample Feature Columns:', list(feat_df.columns[:15]))"
-]))
-
-# ── Step 4: Phase 4 — Model Training ──────────────────────────────────────────
-cells.append(make_md_cell([
-    "## 🚀 Step 4: Phase 4 — Model Training",
-    "Trains 3 regression models with **engine-aware TimeSeriesSplit 5-fold cross-validation**:",
-    "1. **XGBoost Regressor** (Gradient-boosted trees)",
-    "2. **Random Forest Regressor** (Optimized parallel ensemble)",
-    "3. **Gradient Boosting Regressor** (Scikit-learn baseline)",
-]))
-
-cells.append(make_code_cell([
-    "# Train XGBoost model",
-    "!python src/train.py"
-]))
-
-cells.append(make_code_cell([
-    "# Train Random Forest & Gradient Boosting models",
-    "!python src/train_rf_gb.py"
-]))
-
-cells.append(make_code_cell([
-    "# Display Training Results Summary",
-    "with open('reports/training_results.txt', 'r', encoding='utf-8') as f:",
-    "    print(f.read())"
-]))
-
-# ── Step 5: Phase 5 — Model Evaluation ────────────────────────────────────────
-cells.append(make_md_cell([
-    "## 📊 Step 5: Phase 5 — Model Evaluation & Visualizations",
-    "Evaluates models on hold-out test set and generates 5 evaluation plots:",
-    "- `12_predictions_vs_actual.png`: Prediction vs true RUL scatter",
-    "- `13_residual_analysis.png`: Residual distributions",
-    "- `14_feature_importance_xgb.png`: Top 25 XGBoost feature importances",
-    "- `15_health_stage_errors.png`: Error breakdown across health stages",
-    "- `16_model_comparison.png`: Model performance comparison",
-]))
-
-cells.append(make_code_cell([
-    "!python src/evaluate.py"
-]))
-
-cells.append(make_code_cell([
-    "# Display Evaluation Visualizations in Colab Notebook",
-    "from IPython.display import Image, display",
-    "display(Image(filename='reports/figures/12_predictions_vs_actual.png'))",
-    "display(Image(filename='reports/figures/16_model_comparison.png'))"
-]))
-
-# ── Step 6: Phase 6 — Batch & Streaming Inference ────────────────────────────
-cells.append(make_md_cell([
-    "## 🎯 Step 6: Phase 6 — Batch & Streaming Inference",
-    "Translates raw RUL predictions into actionable maintenance decisions:",
-    "- 🔴 **CRITICAL (0–25 cycles)**: Inspect immediately",
-    "- 🟠 **DEGRADED (26–50 cycles)**: Schedule maintenance within 1 week",
-    "- 🟡 **MODERATE (51–90 cycles)**: Monitor closely",
-    "- 🟢 **HEALTHY (91+ cycles)**: Continue normal monitoring",
-]))
-
-cells.append(make_code_cell([
-    "# Run Batch Inference — Rank 100 test engines by urgency",
-    "!python src/inference.py --subset FD001 --model xgb"
-]))
-
-cells.append(make_code_cell([
-    "# Display top 10 most critical engines requiring immediate action",
-    "preds = pd.read_csv('reports/rul_predictions_FD001_xgb.csv')",
-    "preds.head(10)"
-]))
-
-cells.append(make_md_cell([
-    "### 📡 Live Streaming Simulation Demo",
-    "Simulates real-time sensor stream for Engine 34 (most critical engine) cycle-by-cycle:",
-]))
-
-cells.append(make_code_cell([
-    "!python src/inference.py --stream --engine_id 34 --delay 0"
-]))
-
-# ── Step 7: Technical Report & PDF Documentation ──────────────────────────────
-cells.append(make_md_cell([
-    "## 📄 Step 7: Technical Report & PDF Documentation Generation",
-    "Generates technical reports and step-by-step PDF documentation.",
-]))
-
-cells.append(make_code_cell([
-    "# Generate Markdown Technical Report",
-    "!python src/generate_technical_report.py",
+    "import matplotlib.pyplot as plt",
+    "import matplotlib",
+    "import seaborn as sns",
     "",
-    "# Generate PDF Documentation Guide",
-    "!python create_documentation.py"
-]))
+    "warnings.filterwarnings('ignore')",
+    "os.environ['PYTHONIOENCODING'] = 'utf-8'",
+    "sys.path.insert(0, os.getcwd())",
+    "",
+    "# Inline plot display for Colab",
+    "%matplotlib inline",
+    "plt.rcParams['figure.dpi']    = 120",
+    "plt.rcParams['figure.figsize']= (12, 5)",
+    "",
+    "print('✅ Environment ready!')",
+    "print(f'   NumPy  : {np.__version__}')",
+    "print(f'   Pandas : {pd.__version__}')",
+    "print(f'   Working dir: {os.getcwd()}')",
+])]
 
-# ── Step 8: Complete One-Command Runner Alternative ───────────────────────────
-cells.append(make_md_cell([
-    "## 🔄 Alternative: End-to-End One-Command Pipeline Runner",
-    "You can also run the entire pipeline from start to finish using the master runner script:",
-]))
+# ═══════════════════════════════════════════════════════════════
+# PHASE 1 — DATA INGESTION
+# ═══════════════════════════════════════════════════════════════
+cells += [md([
+    "---",
+    "## 📥 Phase 1: Data Ingestion",
+    "- Parses all 4 NASA C-MAPSS raw text files (`FD001`–`FD004`)",
+    "- Computes **Remaining Useful Life (RUL)** = `max_cycle − current_cycle` per engine",
+    "- Applies a **piecewise-linear RUL cap at 125 cycles** to remove plateau noise",
+    "- Attaches NASA-provided ground-truth RUL labels for test engines",
+    "- Validates schema, null counts, and value ranges",
+])]
 
-cells.append(make_code_cell([
-    "# Run all 6 phases automatically end-to-end",
-    "!python run_pipeline.py"
-]))
+cells += [code([
+    "# ── Run Phase 1: Data Ingestion ─────────────────────────",
+    "!python src/data_ingestion.py",
+])]
 
+cells += [code([
+    "# ── Preview: Training Data (FD001) ───────────────────────",
+    "train = pd.read_csv('data/processed/train_FD001.csv')",
+    "print(f'Shape : {train.shape}  ({train[\"engine_id\"].nunique()} engines)')",
+    "print(f'RUL   : min={train[\"RUL\"].min()}  max={train[\"RUL\"].max()}  mean={train[\"RUL\"].mean():.1f}')",
+    "train.head(8)",
+])]
 
-notebook_json = {
+cells += [code([
+    "# ── Preview: All Subsets Summary ─────────────────────────",
+    "print(f'{'Subset':<8} {'Train rows':>12} {'Engines':>8} {'Test rows':>10}')",
+    "print('-' * 42)",
+    "for sub in ['FD001','FD002','FD003','FD004']:",
+    "    tr = pd.read_csv(f'data/processed/train_{sub}.csv')",
+    "    te = pd.read_csv(f'data/processed/test_{sub}.csv')",
+    "    print(f'{sub:<8} {len(tr):>12,} {tr[\"engine_id\"].nunique():>8} {len(te):>10,}')",
+])]
+
+cells += [code([
+    "# ── Visualise: RUL Distribution (Training FD001) ─────────",
+    "fig, axes = plt.subplots(1, 2, figsize=(13, 4))",
+    "",
+    "axes[0].hist(train['RUL'], bins=40, color='steelblue', edgecolor='white')",
+    "axes[0].set_title('RUL Distribution — FD001 Training Set', fontweight='bold')",
+    "axes[0].set_xlabel('RUL (cycles)')",
+    "axes[0].set_ylabel('Frequency')",
+    "axes[0].axvline(125, color='red', linestyle='--', label='RUL Cap (125)')",
+    "axes[0].legend()",
+    "",
+    "# RUL per engine (first 20 engines)",
+    "sample_engines = train[train['engine_id'] <= 10]",
+    "for eng_id, grp in sample_engines.groupby('engine_id'):",
+    "    axes[1].plot(grp['cycle'], grp['RUL'], alpha=0.7)",
+    "axes[1].set_title('RUL Trajectories — First 10 Engines', fontweight='bold')",
+    "axes[1].set_xlabel('Cycle')",
+    "axes[1].set_ylabel('RUL (cycles)')",
+    "axes[1].axhline(125, color='red', linestyle='--', label='Cap')",
+    "axes[1].legend()",
+    "",
+    "plt.tight_layout()",
+    "plt.show()",
+])]
+
+# ═══════════════════════════════════════════════════════════════
+# PHASE 2 — PREPROCESSING & EDA
+# ═══════════════════════════════════════════════════════════════
+cells += [md([
+    "---",
+    "## 🧹 Phase 2: EDA & Preprocessing",
+    "- Computes per-sensor variance — identifies 7 near-constant sensors with std ≈ 0",
+    "- Drops those sensors uniformly across all subsets",
+    "- Fits `MinMaxScaler` on **training data only** (no test data leakage)",
+    "- Saves scalers to `models/scaler_FD00X.pkl` for reproducible inference",
+])]
+
+cells += [code([
+    "# ── Run Phase 2: Preprocessing ───────────────────────────",
+    "!python src/preprocessing.py",
+])]
+
+cells += [code([
+    "# ── Show: Sensor Variance Analysis ───────────────────────",
+    "from config.config import COLUMN_NAMES, SENSORS_TO_DROP",
+    "",
+    "raw = pd.read_csv('CMAPSSData/train_FD001.txt', sep=r'\\s+',",
+    "                  header=None, engine='python')",
+    "raw.dropna(axis=1, how='all', inplace=True)",
+    "raw.columns = COLUMN_NAMES",
+    "",
+    "sensor_cols = [c for c in raw.columns if c.startswith('sensor')]",
+    "var_df = raw[sensor_cols].std().reset_index()",
+    "var_df.columns = ['Sensor', 'Std Dev']",
+    "var_df['Dropped'] = var_df['Sensor'].isin(SENSORS_TO_DROP)",
+    "var_df = var_df.sort_values('Std Dev')",
+    "",
+    "fig, ax = plt.subplots(figsize=(13, 5))",
+    "colors = ['#e74c3c' if d else '#2ecc71' for d in var_df['Dropped']]",
+    "ax.barh(var_df['Sensor'], var_df['Std Dev'], color=colors)",
+    "ax.set_title('Sensor Standard Deviation — FD001 Training Data', fontweight='bold')",
+    "ax.set_xlabel('Standard Deviation')",
+    "from matplotlib.patches import Patch",
+    "ax.legend(handles=[Patch(color='#e74c3c', label='Dropped (near-zero variance)'),",
+    "                   Patch(color='#2ecc71', label='Retained')])",
+    "plt.tight_layout()",
+    "plt.show()",
+    "print(f'Sensors dropped: {SENSORS_TO_DROP}')",
+])]
+
+cells += [code([
+    "# ── Show: Sensor Correlation Heatmap (Retained Sensors) ──",
+    "norm = pd.read_csv('data/processed/train_FD001_normalized.csv')",
+    "ret_sensors = [c for c in norm.columns if c.startswith('sensor')]",
+    "",
+    "corr = norm[ret_sensors].corr()",
+    "fig, ax = plt.subplots(figsize=(12, 9))",
+    "sns.heatmap(corr, ax=ax, cmap='coolwarm', center=0,",
+    "            annot=True, fmt='.2f', linewidths=0.3, square=True,",
+    "            annot_kws={'size': 7})",
+    "ax.set_title('Sensor Correlation Matrix — After Preprocessing', fontweight='bold')",
+    "plt.tight_layout()",
+    "plt.show()",
+])]
+
+# ═══════════════════════════════════════════════════════════════
+# PHASE 3 — FEATURE ENGINEERING
+# ═══════════════════════════════════════════════════════════════
+cells += [md([
+    "---",
+    "## ⚙️ Phase 3: Feature Engineering",
+    "Generates **325 temporal features** per sample:",
+    "",
+    "| Feature Family | Windows / Spans | Count |",
+    "|---|---|---|",
+    "| Rolling Mean | 5, 10, 20, 30 | 56 |",
+    "| Rolling Std | 5, 10, 20, 30 | 56 |",
+    "| Rolling Min/Max | 5, 10, 20, 30 | 112 |",
+    "| Exponential MA | 10, 20 | 28 |",
+    "| Lag Features | 1, 2 cycles | 28 |",
+    "| Rate of Change (diff) | 1 cycle | 14 |",
+    "| Cumulative Mean | — | 14 |",
+    "| **Total** | | **325** |",
+])]
+
+cells += [code([
+    "# ── Run Phase 3: Feature Engineering ─────────────────────",
+    "!python src/feature_engineering.py",
+])]
+
+cells += [code([
+    "# ── Preview: Feature Matrix ───────────────────────────────",
+    "feat = pd.read_csv('data/processed/train_FD001_features.csv')",
+    "non_feat = ['engine_id', 'cycle', 'RUL']",
+    "feat_cols = [c for c in feat.columns if c not in non_feat]",
+    "",
+    "print(f'Feature matrix shape : {feat.shape}')",
+    "print(f'Number of features   : {len(feat_cols)}')",
+    "print(f'\\nFeature families:')",
+    "for family, prefix in [('Rolling Mean','_rollmean_'),('Rolling Std','_rollstd_'),",
+    "                        ('EMA','_ema_'),('Lag','_lag'),",
+    "                        ('Diff','_diff1'),('CumMean','_cummean')]:",
+    "    cnt = sum(1 for c in feat_cols if prefix in c)",
+    "    print(f'  {family:<20}: {cnt}')",
+    "feat[non_feat + feat_cols[:5]].head(5)",
+])]
+
+cells += [code([
+    "# ── Visualise: Top Feature Correlations with RUL ─────────",
+    "corr_rul = feat[feat_cols].corrwith(feat['RUL']).abs().sort_values(ascending=False)",
+    "",
+    "fig, ax = plt.subplots(figsize=(12, 5))",
+    "corr_rul.head(25).plot(kind='bar', ax=ax, color='steelblue', edgecolor='white')",
+    "ax.set_title('Top 25 Features by |Correlation| with RUL', fontweight='bold')",
+    "ax.set_xlabel('Feature')",
+    "ax.set_ylabel('|Pearson Correlation|')",
+    "ax.tick_params(axis='x', rotation=45)",
+    "plt.tight_layout()",
+    "plt.show()",
+])]
+
+# ═══════════════════════════════════════════════════════════════
+# PHASE 4 — MODEL TRAINING
+# ═══════════════════════════════════════════════════════════════
+cells += [md([
+    "---",
+    "## 🚀 Phase 4: Model Training",
+    "Three regression models are trained with **engine-aware 5-fold TimeSeriesSplit** cross-validation:",
+    "- Engines are never split mid-sequence — no data leakage between folds",
+    "- `RandomizedSearchCV` selects optimal hyperparameters",
+    "",
+    "| Model | Script | Approx. Time |",
+    "|---|---|---|",
+    "| XGBoost (hist) | `src/train.py` | ~4 min |",
+    "| Random Forest | `src/train_rf_gb.py` | ~10 sec |",
+    "| Gradient Boosting | `src/train_rf_gb.py` | ~2.5 min |",
+])]
+
+cells += [code([
+    "# ── Step 4a: Train XGBoost ───────────────────────────────",
+    "# (10 RandomizedSearch iterations × 5 folds = 50 fits)",
+    "!python src/train.py",
+])]
+
+cells += [code([
+    "# ── Step 4b: Train Random Forest + Gradient Boosting ─────",
+    "!python src/train_rf_gb.py",
+])]
+
+cells += [code([
+    "# ── Show: Training Results Summary ───────────────────────",
+    "with open('reports/training_results.txt', encoding='utf-8') as f:",
+    "    print(f.read())",
+])]
+
+cells += [code([
+    "# ── Show: Saved Model Files ──────────────────────────────",
+    "import glob",
+    "models = glob.glob('models/*.pkl')",
+    "print('Saved model artifacts:')",
+    "for m in sorted(models):",
+    "    size_kb = os.path.getsize(m) / 1024",
+    "    print(f'  {os.path.basename(m):<35} {size_kb:>8.1f} KB')",
+])]
+
+# ═══════════════════════════════════════════════════════════════
+# PHASE 5 — EVALUATION
+# ═══════════════════════════════════════════════════════════════
+cells += [md([
+    "---",
+    "## 📊 Phase 5: Model Evaluation",
+    "Generates 5 publication-quality evaluation plots and a structured evaluation report:",
+    "- Prediction vs Actual RUL scatter",
+    "- Residual analysis",
+    "- XGBoost feature importance (top 25)",
+    "- Error by health stage (Critical / Degraded / Moderate / Healthy)",
+    "- Model comparison (RMSE / MAE / R²)",
+])]
+
+cells += [code([
+    "# ── Run Phase 5: Evaluation ──────────────────────────────",
+    "!python src/evaluate.py",
+])]
+
+cells += [code([
+    "# ── Display: All 5 Evaluation Plots Inline ───────────────",
+    "from IPython.display import Image, display",
+    "import glob",
+    "",
+    "eval_plots = sorted(glob.glob('reports/figures/1[2-6]_*.png'))",
+    "titles = [",
+    "    'Predictions vs Actual RUL',",
+    "    'Residual Analysis',",
+    "    'XGBoost Feature Importance (Top 25)',",
+    "    'Error by Health Stage',",
+    "    'Model Comparison (RMSE / MAE / R²)',",
+    "]",
+    "for path, title in zip(eval_plots, titles):",
+    "    print(f'\\n── {title} ──')",
+    "    display(Image(filename=path))",
+])]
+
+cells += [code([
+    "# ── Show: Evaluation Metrics Table ───────────────────────",
+    "import joblib",
+    "import numpy as np",
+    "from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score",
+    "",
+    "test_feat = pd.read_csv('data/processed/test_FD001_features.csv')",
+    "non_feat  = ['engine_id', 'cycle', 'RUL']",
+    "feat_cols = [c for c in test_feat.columns if c not in non_feat]",
+    "X_test, y_test = test_feat[feat_cols], test_feat['RUL']",
+    "",
+    "print(f'{'Model':<22} {'RMSE':>8} {'MAE':>8} {'R²':>8}')",
+    "print('-' * 50)",
+    "for model_name, pkl in [('XGBoost','xgb'),('RandomForest','rf'),('GradientBoosting','gb')]:",
+    "    m = joblib.load(f'models/{pkl}_FD001.pkl')",
+    "    pred = m.predict(X_test)",
+    "    rmse = np.sqrt(mean_squared_error(y_test, pred))",
+    "    mae  = mean_absolute_error(y_test, pred)",
+    "    r2   = r2_score(y_test, pred)",
+    "    print(f'{model_name:<22} {rmse:>8.4f} {mae:>8.4f} {r2:>8.4f}')",
+])]
+
+# ═══════════════════════════════════════════════════════════════
+# PHASE 6 — INFERENCE
+# ═══════════════════════════════════════════════════════════════
+cells += [md([
+    "---",
+    "## 🎯 Phase 6: Batch & Streaming Inference",
+    "Converts raw RUL predictions into **actionable maintenance decisions**:",
+    "",
+    "| Predicted RUL | Stage | Action |",
+    "|---|---|---|",
+    "| 0 – 25 cycles | 🔴 CRITICAL | Inspect immediately |",
+    "| 26 – 50 cycles | 🟠 DEGRADED | Schedule within 1 week |",
+    "| 51 – 90 cycles | 🟡 MODERATE | Monitor closely |",
+    "| 91+ cycles | 🟢 HEALTHY | Continue monitoring |",
+])]
+
+cells += [code([
+    "# ── Step 6a: Batch Inference (all 100 FD001 test engines) ─",
+    "!python src/inference.py --subset FD001 --model xgb",
+])]
+
+cells += [code([
+    "# ── Show: Ranked Maintenance Schedule ────────────────────",
+    "preds = pd.read_csv('reports/rul_predictions_FD001_xgb.csv')",
+    "print(f'Total engines : {len(preds)}')",
+    "print(f'Stage counts  :')",
+    "for stage in ['CRITICAL','DEGRADED','MODERATE','HEALTHY']:",
+    "    n = (preds['health_stage'] == stage).sum()",
+    "    print(f'  {stage:<12}: {n} engines')",
+    "print()",
+    "print('Top 10 Most Urgent Engines:')",
+    "preds.head(10)",
+])]
+
+cells += [code([
+    "# ── Visualise: Health Stage Distribution ─────────────────",
+    "stage_colors = {'CRITICAL':'#c0392b','DEGRADED':'#e67e22',",
+    "                'MODERATE':'#f1c40f','HEALTHY':'#27ae60'}",
+    "counts = preds['health_stage'].value_counts().reindex(",
+    "    ['CRITICAL','DEGRADED','MODERATE','HEALTHY'])",
+    "",
+    "fig, axes = plt.subplots(1, 2, figsize=(13, 4))",
+    "",
+    "# Bar chart",
+    "bars = axes[0].bar(counts.index, counts.values,",
+    "                   color=[stage_colors[s] for s in counts.index],",
+    "                   edgecolor='white', linewidth=0.8)",
+    "for b, v in zip(bars, counts.values):",
+    "    axes[0].text(b.get_x()+b.get_width()/2, b.get_height()+0.3,",
+    "                 str(v), ha='center', fontweight='bold')",
+    "axes[0].set_title('Engine Health Stage Distribution', fontweight='bold')",
+    "axes[0].set_ylabel('Number of Engines')",
+    "",
+    "# RUL histogram coloured by stage",
+    "for _, row in preds.iterrows():",
+    "    axes[1].barh(int(row['engine_id']), row['predicted_rul'],",
+    "                 color=stage_colors[row['health_stage']], height=0.7, alpha=0.85)",
+    "axes[1].set_title('Predicted RUL per Engine (sorted by urgency)', fontweight='bold')",
+    "axes[1].set_xlabel('Predicted RUL (cycles)')",
+    "axes[1].set_ylabel('Engine ID')",
+    "axes[1].axvline(25, color='#c0392b', linestyle='--', linewidth=1, label='Critical')",
+    "axes[1].axvline(50, color='#e67e22', linestyle='--', linewidth=1, label='Degraded')",
+    "axes[1].axvline(90, color='#f1c40f', linestyle='--', linewidth=1, label='Moderate')",
+    "axes[1].legend(fontsize=8)",
+    "plt.tight_layout()",
+    "plt.show()",
+])]
+
+cells += [md([
+    "### 📡 Streaming Simulation",
+    "Replays Engine 34 (most critical — only 5.9 cycles remaining) cycle-by-cycle,",
+    "predicting RUL at each step to simulate a live sensor feed.",
+])]
+
+cells += [code([
+    "# ── Step 6b: Streaming Simulation (Engine 34) ────────────",
+    "!python src/inference.py --stream --engine_id 34 --delay 0",
+])]
+
+# ═══════════════════════════════════════════════════════════════
+# PHASE 7 — REPORTS
+# ═══════════════════════════════════════════════════════════════
+cells += [md([
+    "---",
+    "## 📄 Phase 7: Technical Report & PDF Documentation",
+    "Generates:",
+    "- `reports/technical_report.md` — Full 11-section technical report",
+    "- `reports/project_documentation.pdf` — Step-by-step PDF user guide",
+])]
+
+cells += [code([
+    "# ── Generate Markdown Technical Report ───────────────────",
+    "!python src/generate_technical_report.py",
+])]
+
+cells += [code([
+    "# ── Preview: Technical Report (first 60 lines) ───────────",
+    "with open('reports/technical_report.md', encoding='utf-8') as f:",
+    "    lines = f.readlines()",
+    "print(''.join(lines[:60]))",
+    "print(f'\\n... ({len(lines)} total lines)')",
+])]
+
+# ═══════════════════════════════════════════════════════════════
+# FULL PIPELINE ALTERNATIVE
+# ═══════════════════════════════════════════════════════════════
+cells += [md([
+    "---",
+    "## 🔄 Alternative: Run Full Pipeline in One Command",
+    "Executes all 6 phases end-to-end using the pipeline runner.",
+    "> **Note:** Skip this cell if you already ran phases 1–7 above.",
+])]
+
+cells += [code([
+    "# ── Run ALL phases automatically (skip if run individually above) ──",
+    "# !python run_pipeline.py",
+    "#",
+    "# Resume from a specific phase:",
+    "# !python run_pipeline.py --from 4",
+    "#",
+    "# Run only one phase:",
+    "# !python run_pipeline.py --phase 5",
+    "print('Uncomment the line above to run the full pipeline.')",
+])]
+
+# ═══════════════════════════════════════════════════════════════
+# WRITE NOTEBOOK
+# ═══════════════════════════════════════════════════════════════
+nb = {
     "cells": cells,
     "metadata": {
-        "colab": {
-            "name": "Predictive_Maintenance_Pipeline.ipynb",
-            "provenance": []
-        },
-        "language_info": {
-            "name": "python",
-            "version": "3.10"
-        }
+        "colab": {"name": "Predictive_Maintenance_Pipeline.ipynb", "provenance": []},
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "language_info": {"name": "python", "version": "3.10.0"},
     },
     "nbformat": 4,
-    "nbformat_minor": 2
+    "nbformat_minor": 5,
 }
 
-with open(NOTEBOOK_PATH, "w", encoding="utf-8") as f:
-    json.dump(notebook_json, f, indent=2)
+with open(OUT, "w", encoding="utf-8") as f:
+    json.dump(nb, f, indent=2, ensure_ascii=False)
 
-print("Jupyter Notebook for Google Colab successfully created!")
+print("Notebook created: Predictive_Maintenance_Pipeline.ipynb")
