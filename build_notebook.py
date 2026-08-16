@@ -283,35 +283,32 @@ cells += [code([
 cells += [md([
     "---",
     "## 🚀 Phase 4: Model Training",
-    "Three regression models are trained with **engine-aware 5-fold TimeSeriesSplit** cross-validation:",
+    "All three models are trained from a **single script** `src/train.py` with **engine-aware TimeSeriesSplit** cross-validation:",
     "- Engines are never split mid-sequence — no data leakage between folds",
-    "- `RandomizedSearchCV` selects optimal hyperparameters",
+    "- `RandomizedSearchCV` selects optimal hyperparameters per model",
+    "- Use `TRAIN_MODELS=xgb,rf,gb` env var to select specific models",
     "",
-    "| Model | Script | Approx. Time |",
+    "| Model | Algorithm | Approx. Time |",
     "|---|---|---|",
-    "| XGBoost (hist) | `src/train.py` | ~4 min |",
-    "| Random Forest | `src/train_rf_gb.py` | ~10 sec |",
-    "| Gradient Boosting | `src/train_rf_gb.py` | ~2.5 min |",
+    "| XGBoost | Histogram-based GB (`tree_method=hist`) | ~4 min |",
+    "| Random Forest | Parallel ensemble, `n_jobs=-1` | ~10 sec |",
+    "| Gradient Boosting | `HistGradientBoostingRegressor` (optimized histogram-based) | ~1 min |",
 ])]
 
 cells += [code([
-    "# ── Step 4a: Train XGBoost ───────────────────────────────",
-    "# (10 RandomizedSearch iterations × 5 folds = 50 fits)",
+    "# ── Train ALL 3 Models (XGBoost + Random Forest + HistGradientBoosting) ─",
+    "# Single script handles all three models in sequence.",
+    "# To train only one model: set TRAIN_MODELS env var before running.",
+    "# Examples:",
+    "#   !TRAIN_MODELS=xgb python src/train.py   # XGBoost only",
+    "#   !TRAIN_MODELS=rf  python src/train.py   # Random Forest only",
+    "#   !TRAIN_MODELS=gb  python src/train.py   # Gradient Boosting only",
     "!python src/train.py",
-])]
-
-cells += [code([
-    "# ── Step 4b: Train Random Forest + Gradient Boosting ─────",
-    "!python src/train_rf_gb.py",
-])]
-
-cells += [code([
+    "",
     "# ── Show: Training Results Summary ───────────────────────",
     "with open('reports/training_results.txt', encoding='utf-8') as f:",
     "    print(f.read())",
-])]
-
-cells += [code([
+    "",
     "# ── Show: Saved Model Files ──────────────────────────────",
     "import glob",
     "models = glob.glob('models/*.pkl')",
