@@ -1,101 +1,101 @@
 engine_id,cycle,predicted_rul,health_stage,action,urgency_rank
-34,203,5.9,CRITICAL,Inspect immediately — failure imminent,1
-82,162,6.9,CRITICAL,Inspect immediately — failure imminent,1
-76,205,7.2,CRITICAL,Inspect immediately — failure imminent,1
-81,213,8.8,CRITICAL,Inspect immediately — failure imminent,1
-68,187,9.5,CRITICAL,Inspect immediately — failure imminent,1
-31,196,10.1,CRITICAL,Inspect immediately — failure imminent,1
-42,156,10.8,CRITICAL,Inspect immediately — failure imminent,1
-20,184,12.5,CRITICAL,Inspect immediately — failure imminent,1
-49,303,13.4,CRITICAL,Inspect immediately — failure imminent,1
-35,198,13.7,CRITICAL,Inspect immediately — failure imminent,1
-56,136,14.7,CRITICAL,Inspect immediately — failure imminent,1
-66,147,16.7,CRITICAL,Inspect immediately — failure imminent,1
-100,198,21.1,CRITICAL,Inspect immediately — failure imminent,1
-24,186,22.9,CRITICAL,Inspect immediately — failure imminent,1
-92,150,23.1,CRITICAL,Inspect immediately — failure imminent,1
-91,234,23.2,CRITICAL,Inspect immediately — failure imminent,1
-36,126,23.2,CRITICAL,Inspect immediately — failure imminent,1
-90,146,25.4,DEGRADED,Schedule maintenance within 1 week,2
-61,159,26.6,DEGRADED,Schedule maintenance within 1 week,2
-41,123,26.8,DEGRADED,Schedule maintenance within 1 week,2
-53,164,27.8,DEGRADED,Schedule maintenance within 1 week,2
-52,189,29.7,DEGRADED,Schedule maintenance within 1 week,2
-18,133,31.2,DEGRADED,Schedule maintenance within 1 week,2
-37,121,35.6,DEGRADED,Schedule maintenance within 1 week,2
-64,168,37.5,DEGRADED,Schedule maintenance within 1 week,2
-40,133,37.8,DEGRADED,Schedule maintenance within 1 week,2
-58,176,38.4,DEGRADED,Schedule maintenance within 1 week,2
-77,162,43.5,DEGRADED,Schedule maintenance within 1 week,2
-93,244,45.2,DEGRADED,Schedule maintenance within 1 week,2
-62,232,47.9,DEGRADED,Schedule maintenance within 1 week,2
-46,146,48.3,DEGRADED,Schedule maintenance within 1 week,2
-32,145,48.5,DEGRADED,Schedule maintenance within 1 week,2
-17,165,50.5,MODERATE,Monitor closely — plan maintenance,3
-38,125,53.8,MODERATE,Monitor closely — plan maintenance,3
-94,133,54.0,MODERATE,Monitor closely — plan maintenance,3
-84,172,56.9,MODERATE,Monitor closely — plan maintenance,3
-72,131,60.5,MODERATE,Monitor closely — plan maintenance,3
-21,148,62.3,MODERATE,Monitor closely — plan maintenance,3
-10,192,63.1,MODERATE,Monitor closely — plan maintenance,3
-45,152,64.5,MODERATE,Monitor closely — plan maintenance,3
-3,126,65.5,MODERATE,Monitor closely — plan maintenance,3
+34,203,3.9,CRITICAL,Inspect immediately — failure imminent,1
+82,162,5.9,CRITICAL,Inspect immediately — failure imminent,1
+81,213,6.7,CRITICAL,Inspect immediately — failure imminent,1
+76,205,7.9,CRITICAL,Inspect immediately — failure imminent,1
+42,156,8.0,CRITICAL,Inspect immediately — failure imminent,1
+68,187,10.0,CRITICAL,Inspect immediately — failure imminent,1
+31,196,10.7,CRITICAL,Inspect immediately — failure imminent,1
+20,184,11.3,CRITICAL,Inspect immediately — failure imminent,1
+56,136,12.7,CRITICAL,Inspect immediately — failure imminent,1
+35,198,14.1,CRITICAL,Inspect immediately — failure imminent,1
+49,303,14.3,CRITICAL,Inspect immediately — failure imminent,1
+66,147,14.5,CRITICAL,Inspect immediately — failure imminent,1
+41,123,20.5,CRITICAL,Inspect immediately — failure imminent,1
+100,198,21.5,CRITICAL,Inspect immediately — failure imminent,1
+24,186,21.8,CRITICAL,Inspect immediately — failure imminent,1
+52,189,21.8,CRITICAL,Inspect immediately — failure imminent,1
+36,126,22.2,CRITICAL,Inspect immediately — failure imminent,1
+92,150,22.6,CRITICAL,Inspect immediately — failure imminent,1
+91,234,23.3,CRITICAL,Inspect immediately — failure imminent,1
+37,121,24.1,CRITICAL,Inspect immediately — failure imminent,1
+61,159,26.4,DEGRADED,Schedule maintenance within 1 week,2
+90,146,27.2,DEGRADED,Schedule maintenance within 1 week,2
+18,133,27.7,DEGRADED,Schedule maintenance within 1 week,2
+53,164,29.2,DEGRADED,Schedule maintenance within 1 week,2
+64,168,34.6,DEGRADED,Schedule maintenance within 1 week,2
+58,176,38.1,DEGRADED,Schedule maintenance within 1 week,2
+77,162,39.4,DEGRADED,Schedule maintenance within 1 week,2
+40,133,41.1,DEGRADED,Schedule maintenance within 1 week,2
+93,244,42.2,DEGRADED,Schedule maintenance within 1 week,2
+32,145,50.3,MODERATE,Monitor closely — plan maintenance,3
+46,146,50.7,MODERATE,Monitor closely — plan maintenance,3
+17,165,51.7,MODERATE,Monitor closely — plan maintenance,3
+62,232,52.6,MODERATE,Monitor closely — plan maintenance,3
+38,125,54.0,MODERATE,Monitor closely — plan maintenance,3
+72,131,58.3,MODERATE,Monitor closely — plan maintenance,3
+94,133,59.4,MODERATE,Monitor closely — plan maintenance,3
+84,172,59.7,MODERATE,Monitor closely — plan maintenance,3
+3,126,61.3,MODERATE,Monitor closely — plan maintenance,3
+10,192,63.5,MODERATE,Monitor closely — plan maintenance,3
+45,152,65.7,MODERATE,Monitor closely — plan maintenance,3
 13,195,67.8,MODERATE,Monitor closely — plan maintenance,3
-43,172,74.7,MODERATE,Monitor closely — plan maintenance,3
-98,121,77.3,MODERATE,Monitor closely — plan maintenance,3
-63,155,78.3,MODERATE,Monitor closely — plan maintenance,3
-29,171,78.5,MODERATE,Monitor closely — plan maintenance,3
-19,135,79.6,MODERATE,Monitor closely — plan maintenance,3
-97,134,84.6,MODERATE,Monitor closely — plan maintenance,3
-27,140,84.6,MODERATE,Monitor closely — plan maintenance,3
-7,160,87.0,MODERATE,Monitor closely — plan maintenance,3
-4,106,91.4,HEALTHY,Continue normal monitoring,4
-12,217,91.7,HEALTHY,Continue normal monitoring,4
-8,166,95.5,HEALTHY,Continue normal monitoring,4
-60,147,96.3,HEALTHY,Continue normal monitoring,4
-57,160,97.6,HEALTHY,Continue normal monitoring,4
-73,112,97.9,HEALTHY,Continue normal monitoring,4
-30,143,99.2,HEALTHY,Continue normal monitoring,4
-80,133,99.4,HEALTHY,Continue normal monitoring,4
-50,74,99.5,HEALTHY,Continue normal monitoring,4
-11,83,99.5,HEALTHY,Continue normal monitoring,4
-74,137,99.6,HEALTHY,Continue normal monitoring,4
-28,158,99.8,HEALTHY,Continue normal monitoring,4
-16,113,103.5,HEALTHY,Continue normal monitoring,4
-70,152,104.3,HEALTHY,Continue normal monitoring,4
-5,98,105.3,HEALTHY,Continue normal monitoring,4
-86,110,105.4,HEALTHY,Continue normal monitoring,4
-51,144,106.4,HEALTHY,Continue normal monitoring,4
-67,71,107.9,HEALTHY,Continue normal monitoring,4
-71,68,108.1,HEALTHY,Continue normal monitoring,4
-79,101,108.4,HEALTHY,Continue normal monitoring,4
-89,177,108.8,HEALTHY,Continue normal monitoring,4
-47,73,109.2,HEALTHY,Continue normal monitoring,4
-95,89,109.3,HEALTHY,Continue normal monitoring,4
-6,105,111.0,HEALTHY,Continue normal monitoring,4
-9,55,113.4,HEALTHY,Continue normal monitoring,4
-87,56,113.4,HEALTHY,Continue normal monitoring,4
-15,76,113.5,HEALTHY,Continue normal monitoring,4
-14,46,113.5,HEALTHY,Continue normal monitoring,4
-23,130,113.9,HEALTHY,Continue normal monitoring,4
-33,50,114.5,HEALTHY,Continue normal monitoring,4
-54,121,114.7,HEALTHY,Continue normal monitoring,4
-75,88,115.4,HEALTHY,Continue normal monitoring,4
+21,148,68.1,MODERATE,Monitor closely — plan maintenance,3
+43,172,74.9,MODERATE,Monitor closely — plan maintenance,3
+98,121,76.1,MODERATE,Monitor closely — plan maintenance,3
+63,155,76.5,MODERATE,Monitor closely — plan maintenance,3
+19,135,80.2,MODERATE,Monitor closely — plan maintenance,3
+27,140,84.2,MODERATE,Monitor closely — plan maintenance,3
+29,171,84.3,MODERATE,Monitor closely — plan maintenance,3
+97,134,85.4,MODERATE,Monitor closely — plan maintenance,3
+7,160,88.0,MODERATE,Monitor closely — plan maintenance,3
+4,106,89.1,MODERATE,Monitor closely — plan maintenance,3
+60,147,89.8,MODERATE,Monitor closely — plan maintenance,3
+12,217,90.2,HEALTHY,Continue normal monitoring,4
+57,160,92.7,HEALTHY,Continue normal monitoring,4
+8,166,93.8,HEALTHY,Continue normal monitoring,4
+50,74,94.9,HEALTHY,Continue normal monitoring,4
+28,158,96.1,HEALTHY,Continue normal monitoring,4
+74,137,96.2,HEALTHY,Continue normal monitoring,4
+30,143,96.3,HEALTHY,Continue normal monitoring,4
+73,112,99.5,HEALTHY,Continue normal monitoring,4
+80,133,99.6,HEALTHY,Continue normal monitoring,4
+79,101,101.3,HEALTHY,Continue normal monitoring,4
+16,113,101.4,HEALTHY,Continue normal monitoring,4
+70,152,101.4,HEALTHY,Continue normal monitoring,4
+5,98,103.6,HEALTHY,Continue normal monitoring,4
+11,83,105.8,HEALTHY,Continue normal monitoring,4
+51,144,106.0,HEALTHY,Continue normal monitoring,4
+33,50,106.6,HEALTHY,Continue normal monitoring,4
+89,177,107.4,HEALTHY,Continue normal monitoring,4
+86,110,108.7,HEALTHY,Continue normal monitoring,4
+95,89,109.0,HEALTHY,Continue normal monitoring,4
+6,105,110.4,HEALTHY,Continue normal monitoring,4
+9,55,110.5,HEALTHY,Continue normal monitoring,4
+71,68,111.4,HEALTHY,Continue normal monitoring,4
+47,73,111.6,HEALTHY,Continue normal monitoring,4
+23,130,111.7,HEALTHY,Continue normal monitoring,4
+87,56,112.4,HEALTHY,Continue normal monitoring,4
+54,121,112.6,HEALTHY,Continue normal monitoring,4
+14,46,112.7,HEALTHY,Continue normal monitoring,4
+67,71,113.0,HEALTHY,Continue normal monitoring,4
+15,76,116.4,HEALTHY,Continue normal monitoring,4
+75,88,116.6,HEALTHY,Continue normal monitoring,4
+65,71,116.8,HEALTHY,Continue normal monitoring,4
 44,54,117.8,HEALTHY,Continue normal monitoring,4
-26,76,117.9,HEALTHY,Continue normal monitoring,4
-22,39,118.2,HEALTHY,Continue normal monitoring,4
-55,113,118.2,HEALTHY,Continue normal monitoring,4
-96,97,118.3,HEALTHY,Continue normal monitoring,4
-1,31,119.8,HEALTHY,Continue normal monitoring,4
-83,73,120.1,HEALTHY,Continue normal monitoring,4
-2,49,120.1,HEALTHY,Continue normal monitoring,4
-88,68,121.0,HEALTHY,Continue normal monitoring,4
-69,54,121.2,HEALTHY,Continue normal monitoring,4
-99,97,121.2,HEALTHY,Continue normal monitoring,4
-59,94,122.0,HEALTHY,Continue normal monitoring,4
-65,71,122.2,HEALTHY,Continue normal monitoring,4
-85,34,122.3,HEALTHY,Continue normal monitoring,4
-25,48,122.4,HEALTHY,Continue normal monitoring,4
-39,37,123.3,HEALTHY,Continue normal monitoring,4
-78,72,123.4,HEALTHY,Continue normal monitoring,4
-48,78,124.8,HEALTHY,Continue normal monitoring,4
+26,76,118.0,HEALTHY,Continue normal monitoring,4
+96,97,118.0,HEALTHY,Continue normal monitoring,4
+22,39,118.1,HEALTHY,Continue normal monitoring,4
+55,113,119.0,HEALTHY,Continue normal monitoring,4
+99,97,120.2,HEALTHY,Continue normal monitoring,4
+1,31,120.5,HEALTHY,Continue normal monitoring,4
+2,49,120.8,HEALTHY,Continue normal monitoring,4
+83,73,121.0,HEALTHY,Continue normal monitoring,4
+78,72,121.3,HEALTHY,Continue normal monitoring,4
+39,37,122.1,HEALTHY,Continue normal monitoring,4
+85,34,122.2,HEALTHY,Continue normal monitoring,4
+25,48,122.3,HEALTHY,Continue normal monitoring,4
+59,94,122.5,HEALTHY,Continue normal monitoring,4
+69,54,125.0,HEALTHY,Continue normal monitoring,4
+48,78,126.1,HEALTHY,Continue normal monitoring,4
+88,68,127.2,HEALTHY,Continue normal monitoring,4

@@ -5,9 +5,9 @@
 
 | Model | RMSE | MAE | R² |
 |-------|------|-----|-----|
-| XGBoost | 15.3618 | 10.8680 | 0.8633 |
+| XGBoost | 15.3551 | 10.8930 | 0.8635 |
 | RandomForest | 15.9060 | 11.6247 | 0.8535 |
-| GradientBoosting | 15.4878 | 11.7576 | 0.8611 |
+| GradientBoosting | 16.4107 | 12.1752 | 0.8440 |
 
 **Best Model (lowest RMSE): XGBoost**
 
@@ -16,10 +16,10 @@
 ### XGBoost
 | Stage | Count | RMSE | MAE |
 |-------|-------|------|-----|
-| Critical (0-25) | 19 | 4.93 | 3.59 |
-| Degraded (25-50) | 14 | 6.80 | 5.00 |
-| Moderate (50-90) | 21 | 19.54 | 15.21 |
-| Healthy (90+) | 46 | 17.74 | 13.68 |
+| Critical (0-25) | 19 | 3.17 | 2.83 |
+| Degraded (25-50) | 14 | 6.71 | 5.16 |
+| Moderate (50-90) | 21 | 19.49 | 15.14 |
+| Healthy (90+) | 46 | 17.92 | 14.03 |
 
 ### RandomForest
 | Stage | Count | RMSE | MAE |
@@ -32,7 +32,7 @@
 ### GradientBoosting
 | Stage | Count | RMSE | MAE |
 |-------|-------|------|-----|
-| Critical (0-25) | 19 | 4.93 | 3.58 |
-| Degraded (25-50) | 14 | 9.92 | 7.62 |
-| Moderate (50-90) | 21 | 17.89 | 15.01 |
-| Healthy (90+) | 46 | 18.31 | 14.91 |
+| Critical (0-25) | 19 | 5.57 | 4.17 |
+| Degraded (25-50) | 14 | 9.31 | 8.15 |
+| Moderate (50-90) | 21 | 21.66 | 17.47 |
+| Healthy (90+) | 46 | 18.23 | 14.29 |

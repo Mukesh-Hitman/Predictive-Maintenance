@@ -147,16 +147,82 @@ The inference module supports two modes:
 
 ```
 ============================================================
-  PREDICTIVE MAINTENANCE - TRAINING RESULTS
+  PREDICTIVE MAINTENANCE — TRAINING RESULTS
   Subset: FD001  |  Random Seed: 42
 ============================================================
 
-  Model                    CV RMSE  Test RMSE      MAE       R2
-  ----------------------------------------------------------
-  XGBoost                    N/A      15.3618  10.8680   0.8633
-  GradientBoosting         15.5290    15.4878  11.7576   0.8611  <<< BEST
-  RandomForest             15.6841    15.9133  11.5160   0.8534
+────────────────────────────────────────────────────────────
+  MODEL: XGBoost
+────────────────────────────────────────────────────────────
+  CV (5-fold engine-aware TimeSeriesSplit):
+    Mean RMSE : 15.4446
+    Mean MAE  : 11.4245
+    Mean R²   : 0.8607
 
+  Best Hyperparameters (RandomizedSearchCV):
+    subsample                 = 0.8
+    reg_lambda                = 1.5
+    reg_alpha                 = 0
+    n_estimators              = 300
+    min_child_weight          = 5
+    max_depth                 = 5
+    learning_rate             = 0.05
+    colsample_bytree          = 0.8
+
+  Hold-out Test Set Metrics (FD001):
+    RMSE : 15.3551
+    MAE  : 10.8930
+    R²   : 0.8635
+
+────────────────────────────────────────────────────────────
+  MODEL: RandomForest
+────────────────────────────────────────────────────────────
+  CV (5-fold engine-aware TimeSeriesSplit):
+    Mean RMSE : 15.4957
+    Mean MAE  : 11.9196
+    Mean R²   : 0.8588
+
+  Best Hyperparameters (RandomizedSearchCV):
+    n_estimators              = 60
+    min_samples_split         = 10
+    min_samples_leaf          = 6
+    max_samples               = 0.7
+    max_features              = sqrt
+    max_depth                 = 10
+    bootstrap                 = True
+
+  Hold-out Test Set Metrics (FD001):
+    RMSE : 15.9060
+    MAE  : 11.6247
+    R²   : 0.8535
+
+────────────────────────────────────────────────────────────
+  MODEL: GradientBoosting
+────────────────────────────────────────────────────────────
+  CV (5-fold engine-aware TimeSeriesSplit):
+    Mean RMSE : 15.4367
+    Mean MAE  : 11.4681
+    Mean R²   : 0.8607
+
+  Best Hyperparameters (RandomizedSearchCV):
+    min_samples_leaf          = 30
+    max_iter                  = 150
+    max_depth                 = 5
+    max_bins                  = 64
+    learning_rate             = 0.15
+    l2_regularization         = 0.0
+
+  Hold-out Test Set Metrics (FD001):
+    RMSE : 16.4107
+    MAE  : 12.1752
+    R²   : 0.8440
+
+============================================================
+  BEST MODEL COMPARISON (Test RMSE, lower is better)
+────────────────────────────────────────────────────────────
+  XGBoost                   RMSE=15.3551  MAE=10.8930  R²=0.8635  <<< BEST
+  RandomForest              RMSE=15.9060  MAE=11.6247  R²=0.8535
+  GradientBoosting          RMSE=16.4107  MAE=12.1752  R²=0.8440
 ============================================================
 ```
 
@@ -171,9 +237,9 @@ The inference module supports two modes:
 
 | Model | RMSE | MAE | R² |
 |-------|------|-----|-----|
-| XGBoost | 15.3618 | 10.8680 | 0.8633 |
+| XGBoost | 15.3551 | 10.8930 | 0.8635 |
 | RandomForest | 15.9060 | 11.6247 | 0.8535 |
-| GradientBoosting | 15.4878 | 11.7576 | 0.8611 |
+| GradientBoosting | 16.4107 | 12.1752 | 0.8440 |
 
 **Best Model (lowest RMSE): XGBoost**
 
@@ -182,10 +248,10 @@ The inference module supports two modes:
 ### XGBoost
 | Stage | Count | RMSE | MAE |
 |-------|-------|------|-----|
-| Critical (0-25) | 19 | 4.93 | 3.59 |
-| Degraded (25-50) | 14 | 6.80 | 5.00 |
-| Moderate (50-90) | 21 | 19.54 | 15.21 |
-| Healthy (90+) | 46 | 17.74 | 13.68 |
+| Critical (0-25) | 19 | 3.17 | 2.83 |
+| Degraded (25-50) | 14 | 6.71 | 5.16 |
+| Moderate (50-90) | 21 | 19.49 | 15.14 |
+| Healthy (90+) | 46 | 17.92 | 14.03 |
 
 ### RandomForest
 | Stage | Count | RMSE | MAE |
@@ -198,10 +264,10 @@ The inference module supports two modes:
 ### GradientBoosting
 | Stage | Count | RMSE | MAE |
 |-------|-------|------|-----|
-| Critical (0-25) | 19 | 4.93 | 3.58 |
-| Degraded (25-50) | 14 | 9.92 | 7.62 |
-| Moderate (50-90) | 21 | 17.89 | 15.01 |
-| Healthy (90+) | 46 | 18.31 | 14.91 |
+| Critical (0-25) | 19 | 5.57 | 4.17 |
+| Degraded (25-50) | 14 | 9.31 | 8.15 |
+| Moderate (50-90) | 21 | 21.66 | 17.47 |
+| Healthy (90+) | 46 | 18.23 | 14.29 |
 
 ---
 
